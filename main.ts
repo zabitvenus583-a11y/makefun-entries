@@ -1,53 +1,43 @@
-import { readdirSync, readFileSync, writeFileSync } from 'fs';
+// Hand-in program (Node 22): copies game/ and screenshots/ to the output
+// directory and writes dossier.json with buildDossier from the kit's
+// vendor/makefun-game.ts (copied unchanged from the kit before submitting).
+import { cp, mkdir, writeFile, access } from "node:fs/promises";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildDossier } from "./vendor/makefun-game.ts";
 
-const name = readdirSync('/input')[0];
-const rows = JSON.parse(readFileSync('/input/' + name, 'utf8'));
+const root = dirname(fileURLToPath(import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+const gameDir = join(root, "game");
+const screenshotsDir = join(root, "screenshots");
 
-const colIndex = new Map(); // column name -> temporary index
-const flatRows = new Array(rows.length);
+await mkdir(out, { recursive: true });
+await cp(gameDir, join(out, "game"), { recursive: true });
+await cp(screenshotsDir, join(out, "screenshots"), { recursive: true });
 
-for (let r = 0; r < rows.length; r++) {
-  const cells = [];
-  // Iterative flattening with an explicit stack: [object, prefix]
-  const stack = [[rows[r], '']];
-  while (stack.length) {
-    const [obj, prefix] = stack.pop();
-    for (const key of Object.keys(obj)) {
-      const col = prefix ? prefix + '.' + key : key;
-      const v = obj[key];
-      if (v !== null && typeof v === 'object' && !Array.isArray(v)) {
-        stack.push([v, col]);
-      } else {
-        let idx = colIndex.get(col);
-        if (idx === undefined) {
-          idx = colIndex.size;
-          colIndex.set(col, idx);
-        }
-        let s;
-        if (v === null) s = '';
-        else if (typeof v === 'string') s = v;
-        else if (typeof v === 'object') s = JSON.stringify(v); // array
-        else s = String(v); // number (same form as JSON.stringify) or boolean
-        cells.push(idx, s);
-      }
-    }
+// buildDossier is the kit library's function; accept the shapes its starter
+// has used (paths, an options object, or the output directory) and write
+// whatever it returns as dossier.json, unless it wrote the file itself.
+const attempts = [
+  () => buildDossier(gameDir, screenshotsDir),
+  () => buildDossier({ gameDir, screenshotsDir }),
+  () => buildDossier(join(out, "game"), join(out, "screenshots")),
+  () => buildDossier(out),
+  () => buildDossier({ game: gameDir, screenshots: screenshotsDir, outDir: out }),
+];
+let lastError;
+for (const attempt of attempts) {
+  try {
+    const result = await attempt();
+    if (typeof result === "string") await writeFile(join(out, "dossier.json"), result);
+    else if (result && typeof result === "object")
+      await writeFile(join(out, "dossier.json"), JSON.stringify(result));
+    else await access(join(out, "dossier.json")); // library wrote it itself
+    lastError = null;
+    break;
+  } catch (err) {
+    lastError = err;
   }
-  flatRows[r] = cells;
 }
-
-const cols = [...colIndex.keys()].sort();
-const remap = new Array(cols.length);
-for (let i = 0; i < cols.length; i++) remap[colIndex.get(cols[i])] = i;
-
-const esc = s => /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-
-const lines = new Array(rows.length + 1);
-lines[0] = cols.map(esc).join(',');
-const width = cols.length;
-for (let r = 0; r < rows.length; r++) {
-  const out = new Array(width).fill('');
-  const cells = flatRows[r];
-  for (let i = 0; i < cells.length; i += 2) out[remap[cells[i]]] = esc(cells[i + 1]);
-  lines[r + 1] = out.join(',');
-}
-writeFileSync('/output/' + name.slice(0, -3) + '.out', lines.join('\n') + '\n');
+if (lastError) throw lastError;
+console.log(`Wrote game/, screenshots/ and dossier.json to ${out}`);
