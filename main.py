@@ -1,6 +1,6 @@
 import os
 
-ENTRY = 'National Warm Socks Day: put on your best pair straight from the dryer, wiggle your toes, and declare today officially cozy.'
+ENTRY = "Sorry I'm late — a duck family chose my crosswalk for their morning parade, and honestly, they had the right of way."
 
 output_path = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
 os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
