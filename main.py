@@ -1,8 +1,8 @@
-"""make.fun entry: Fixed, Eventually, Almost Exactly"""
+"""make.fun entry: From Last Night's Motivational Era"""
 import os
 from pathlib import Path
 
-ENTRY = 'Good news: fixed! The tiny patch only took three days, 47 files and renaming the project, but the button now does almost exactly what it did before.'
+ENTRY = "You set me for 5 A.M. during last night's motivational era; I'm just the employee who has to deliver his decisions."
 
 
 def main() -> None:
