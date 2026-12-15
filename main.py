@@ -1,8 +1,8 @@
-"""make.fun entry: Forty Minutes of Work, Three Days of Dread"""
+"""make.fun entry: Fixed, Eventually, Almost Exactly"""
 import os
 from pathlib import Path
 
-ENTRY = "It's late because I kept opening it, feeling the deadline get closer, and closing it to recover — the work took 40 minutes, the dread took three days."
+ENTRY = 'Good news: fixed! The tiny patch only took three days, 47 files and renaming the project, but the button now does almost exactly what it did before.'
 
 
 def main() -> None:
