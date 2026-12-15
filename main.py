@@ -1,8 +1,8 @@
-"""make.fun entry: Fill-In Studio Product Photo Formula"""
+"""make.fun entry: Lock Pip: Character Consistency Formula"""
 import os
 from pathlib import Path
 
-ENTRY = 'Template: Studio product photo of [PRODUCT: material, colour, finish], centred on [BACKGROUND: seamless matte ___], [LIGHTING: large softbox upper-left + white fill card right], [ANGLE: 45-degree/eye-level/top-down], [LENS: 85mm, f/8], [STYLE: clean e-commerce, true colour], sharp edge-to-edge, one soft shadow, no props/hands/text/watermark, square crop, product fills 80% of frame.\nExample: Studio product photo of a matte sage ceramic mug, centred on seamless warm-white, large softbox upper-left plus fill card right, 45-degree angle, 85mm at f/8, clean e-commerce style, true colour, sharp edge-to-edge, one soft shadow, no props/hands/text/watermark, square crop, mug fills 80% of frame.'
+ENTRY = "LOCK PIP (original): 1) Reference sheet: front/3-4/profile, 6 expressions, poses, palette hex. Fixed anchors: round freckled face, copper bob + left star clip, teal overalls, cream tee, red sneakers, 3-head proportions. 2) Shot prompt: '[anchors verbatim], [action/expression], [set], [lens/camera move], [lighting], flat 2D storybook style; negative: extra fingers, hair/outfit change, text, watermark.' 3) Continuity: fixed seed + reference images (LoRA/adapter if supported, fixed weight); lock wardrobe/props/background; shot N end frame = N+1 start; one variable per retry. 4) Sound: one voice profile, fixed pitch/pace; dialogue first, time shots to lines, lip-sync to waveform; ambience bed, music -18dB under voice, SFX on beats. 5) QC/export: upscale 2x, 24fps interp, deflicker, inpaint warped hands/faces; H.264 1080x1920 or 16:9, -14 LUFS. 6) Fix: face drift=raise ref weight, lower motion; outfit swap=repeat anchors; flicker=lock seed+deflicker; bad sync=re-time to waveform."
 
 
 def main() -> None:
