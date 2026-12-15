@@ -1,8 +1,8 @@
-"""make.fun entry: From Last Night's Motivational Era"""
+"""make.fun entry: The Keys Were in the Coat"""
 import os
 from pathlib import Path
 
-ENTRY = "You set me for 5 A.M. during last night's motivational era; I'm just the employee who has to deliver his decisions."
+ENTRY = "I'm late because my house keys staged a protest and hid in the coat I was already wearing."
 
 
 def main() -> None:
