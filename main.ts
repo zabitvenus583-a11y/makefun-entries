@@ -1,43 +1,26 @@
-// Hand-in program (Node 22): copies game/ and screenshots/ to the output
-// directory and writes dossier.json with buildDossier from the kit's
-// vendor/makefun-game.ts (copied unchanged from the kit before submitting).
-import { cp, mkdir, writeFile, access } from "node:fs/promises";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import { buildDossier } from "./vendor/makefun-game.ts";
+import { readdirSync, readFileSync, writeFileSync } from 'fs';
 
-const root = dirname(fileURLToPath(import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-const gameDir = join(root, "game");
-const screenshotsDir = join(root, "screenshots");
-
-await mkdir(out, { recursive: true });
-await cp(gameDir, join(out, "game"), { recursive: true });
-await cp(screenshotsDir, join(out, "screenshots"), { recursive: true });
-
-// buildDossier is the kit library's function; accept the shapes its starter
-// has used (paths, an options object, or the output directory) and write
-// whatever it returns as dossier.json, unless it wrote the file itself.
-const attempts = [
-  () => buildDossier(gameDir, screenshotsDir),
-  () => buildDossier({ gameDir, screenshotsDir }),
-  () => buildDossier(join(out, "game"), join(out, "screenshots")),
-  () => buildDossier(out),
-  () => buildDossier({ game: gameDir, screenshots: screenshotsDir, outDir: out }),
-];
-let lastError;
-for (const attempt of attempts) {
-  try {
-    const result = await attempt();
-    if (typeof result === "string") await writeFile(join(out, "dossier.json"), result);
-    else if (result && typeof result === "object")
-      await writeFile(join(out, "dossier.json"), JSON.stringify(result));
-    else await access(join(out, "dossier.json")); // library wrote it itself
-    lastError = null;
-    break;
-  } catch (err) {
-    lastError = err;
+const name = readdirSync('/input')[0];
+const text = readFileSync('/input/' + name, 'latin1');
+const words = text.match(/[a-z]+/g);
+const counts = new Map();
+if (words) {
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    counts.set(w, (counts.get(w) || 0) + 1);
   }
 }
-if (lastError) throw lastError;
-console.log(`Wrote game/, screenshots/ and dossier.json to ${out}`);
+// Keep only the top 10: count desc, then word asc.
+const top = [];
+for (const [w, c] of counts) {
+  if (top.length === 10) {
+    const last = top[9];
+    if (c < last[1] || (c === last[1] && w > last[0])) continue;
+  }
+  let i = top.length;
+  while (i > 0 && (top[i - 1][1] < c || (top[i - 1][1] === c && top[i - 1][0] > w))) i--;
+  top.splice(i, 0, [w, c]);
+  if (top.length > 10) top.pop();
+}
+writeFileSync('/output/' + name.slice(0, -3) + '.out',
+  top.map(e => e[0] + ' ' + e[1]).join('\n') + (top.length ? '\n' : ''));
